@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Budget Tracker</title>
+
+<style>
+
+body{
+font-family: Arial;
+background:#f2f2f2;
+display:flex;
+justify-content:center;
+padding:20px;
+}
+
+.container{
+background:white;
+width:320px;
+padding:20px;
+border-radius:10px;
+box-shadow:0 5px 15px rgba(0,0,0,0.1);
+text-align: center;
+}
+
+.balance{
+background:gray;
+color:white;
+text-align:center;
+padding:15px;
+border-radius:8px;
+}
+input{
+width:90%;
+padding:10px;
+margin:5px 0;
+border-radius:5px;
+border:1px solid #ccc;
+}
+
+button{
+width:100%;
+padding:10px;
+margin-top:5px;
+border:none;
+border-radius:5px;
+color:white;
+font-weight:bold;
+cursor:pointer;
+}
+
+.income-btn{background:#2ecc71;}
+.expense-btn{background:#e74c3c;}
+
+.history-item{
+display:flex;
+justify-content:space-between;
+padding:8px;
+border-bottom:1px solid #eee;
+}
+
+.income{color:#2ecc71;}
+.expense{color:#e74c3c;}
+
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+<div class="balance">
+<h3>Balance</h3>
+<h1 id="balance">₱0.00</h1>
+</div>
+
+<input type="text" id="desc" placeholder="Description">
+<input type="text" id="amount" placeholder="Amount">
+
+<button class="income-btn" onclick="addIncome()">Add Income</button>
+<button class="expense-btn" onclick="addExpense()">Add Expense</button>
+
+<h3>History</h3>
+<div id="history"></div>
+
+
+</div>
+
+<script>
+
+let data = JSON.parse(localStorage.getItem("budget")) || [];
+
+function updateUI(){
+
+let history = document.getElementById("history");
+let balance = 0;
+
+history.innerHTML = "";
+
+data.forEach(item=>{
+
+balance += item.amount;
+
+let div = document.createElement("div");
+div.className="history-item";
+
+div.innerHTML=`
+<span>${item.desc}</span>
+<span class="${item.amount>0?'income':'expense'}">
+${item.amount>0?'+':'-'}₱${Math.abs(item.amount).toFixed(2)}
+</span>
+`;
+
+history.appendChild(div);
+
+});
+
+document.getElementById("balance").innerText="₱"+balance.toFixed(2);
+
+localStorage.setItem("budget",JSON.stringify(data));
+
+}
+
+function addIncome(){
+
+let desc=document.getElementById("desc").value;
+let amount=Number(document.getElementById("amount").value);
+
+if(!desc||!amount){alert("Enter description and amount");return;}
+
+data.push({desc:desc,amount:amount});
+
+clearInputs();
+updateUI();
+
+}
+
+function addExpense(){
+
+let desc=document.getElementById("desc").value;
+let amount=Number(document.getElementById("amount").value);
+
+if(!desc||!amount){alert("Enter description and amount");return;}
+
+data.push({desc:desc,amount:-amount});
+
+clearInputs();
+updateUI();
+
+}
+
+function clearInputs(){
+document.getElementById("desc").value="";
+document.getElementById("amount").value="";
+}
+
+
+
+</script>
+
+</body>
+</html>
